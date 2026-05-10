@@ -24,6 +24,10 @@
     3. Run `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh` to install Rust and install the Solana CLI. 
     4. Run `cargo new sniper_bot`. Add `tokio`, `solana-client`, `dashmap`, `anyhow`, and `bytemuck` (for zero-copy casting) to your `Cargo.toml`.
 - **Objective:** Secure a stable, low-latency New York Rust environment that only bills you for 7 hours a day, achieving a "zero footprint" during off-hours.
+  Ephemeral Architecture: The server is entirely deleted during the day, meaning there is simply "no server = no IP to attack" during off-hours.
+DDoS Protection: When the server is born via the Vultr API, it explicitly enables native Vultr DDoS protection ("ddos_protection": true).
+Attack Surface Reduction: The server deployment explicitly disables IPv6 ("enable_ipv6": false) to minimize the attack surface.
+Anti-Forensics: Backups are disabled ("backups": "disabled") so that the server leaves "no persistent traces" after it is killed.
 
 ### 1400H - 1530H | The Zero-Copy WSS Ingestor
 - **What to Do:** 
@@ -64,6 +68,10 @@
     2. At the very bottom of the instruction, record the `ending_balance`. 
     3. Code the mathematical trap: `if ending_balance < starting_balance { return err!(CustomError::LossDetected); }`.
 - **Objective:** Guarantee that if the flash swap fails to yield a net positive, the entire transaction crashes and reverts.
+   The Atomic Revert & Rent Scavenger:
+What to Do: At the very end of your Anchor instruction (after the balance check), if the swap was successful, add a close_account CPI call for any temporary token accounts created during the arb.
+The Trap: Ensure the require! check happens after the accounts are closed or include the reclaimed rent in the ending_balance calculation.
+Objective: Guarantee that every successful strike returns the 0.002 SOL rent to your wallet immediately, maintaining a "Zero-Waste" capital flow.
 
 ### 2400H - 0100H | Devnet Deployment
 - **What to Do:** 
