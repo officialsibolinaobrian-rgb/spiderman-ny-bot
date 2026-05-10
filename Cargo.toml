@@ -1,0 +1,16 @@
+[package]
+name = "spiderman_nyc_bot_official"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+solana-sdk = "1.18"
+solana-client = "1.18"
+anchor-client = "0.29"
+bytemuck = { version = "1.14", features = ["derive"] }
+dashmap = "5.5"
+anyhow = "1.0"
+dotenv = "0.15"
+futures-util = "0.3"
+serde = { version = "1.0", features = ["derive"] }
