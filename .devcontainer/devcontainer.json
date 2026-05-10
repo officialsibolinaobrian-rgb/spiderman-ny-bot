@@ -2,18 +2,7 @@
   "name": "MEV-Bot-Elite-Builder",
   "image": "://microsoft.com",
   "features": {
-    "ghcr.io/devcontainers/features/node-js:1": {
-      "version": "latest"
-    }
-  },
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "rust-lang.rust-analyzer",
-        "tamasfe.even-better-toml",
-        "fill-labs.deepcode"
-      ]
-    }
+    "ghcr.io/devcontainers/features/node-js:1": {}
   },
   "postCreateCommand": "bash .devcontainer/setup.sh"
 }
