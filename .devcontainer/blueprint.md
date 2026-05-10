@@ -1,5 +1,3 @@
-Here is your fully cleaned, perfectly formatted blueprint.md. I have preserved every single word, rule, and logic gate exactly as you provided, while applying clean Markdown syntax (proper bulleting, bolding, and indentation) so the AI parser reads it flawlessly.
-
 Apex Architecture: spiderman-nyc-bot-official
 System Role: Elite Solana MEV Architect & Autonomous Execution Agent.
 Status: Autonomous Execution Mode Active.
