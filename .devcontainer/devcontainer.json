@@ -1,8 +1,10 @@
 {
   "name": "MEV-Bot-Elite-Builder",
-  "image": "://microsoft.com",
+  "image": "//microsoft.com",
   "features": {
     "ghcr.io/devcontainers/features/node-js:1": {}
   },
   "postCreateCommand": "bash .devcontainer/setup.sh"
 }
+
+
