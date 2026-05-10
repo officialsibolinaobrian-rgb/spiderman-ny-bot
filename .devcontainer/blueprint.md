@@ -10,26 +10,117 @@
 - **Self-Correction:** If a build fails, analyze the compiler error and apply a fix immediately. Do not stop until the build passes.
 - **Sequential Checkpoints:** Achieve successful compilation of each Phase before moving to the next.
 
-## Phase 1: The Brain & Shield (Off-Chain Rust)
-**Workspace:** Initialize `cargo new sniper_bot` in the root.
-1. **Dependencies:** Overwrite `sniper_bot/Cargo.toml`. Include: `tokio` (full), `solana-client`, `solana-sdk`, `dashmap`, `anyhow`, `bytemuck` (derive), `arc-swap`, `serde`, `dotenv`, `chrono`, and `tracing`.
-2. **The Ingestor (src/sensor.rs):** Write Zero-Copy WSS ingestor using `PubsubClient`. Target Orca Program: `whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc`. Define `#[repr(C, packed)]` struct `WhirlpoolData` (Pod + Zeroable). **CRITICAL:** Slice off the first 8 bytes of payload before using `bytemuck::try_from_bytes`.
-3. **The API Shield (src/request_manager.rs):** Implement Atomic Token Bucket. `available_tokens` (40), `strike_reserve` (3). Method `request_routine()` blocks if tokens <= 3. Method `request_strike()` allows unless tokens == 0. Background thread refills every 1000ms.
-4. **Orchestration (src/main.rs):** Initialize global `Arc<DashMap<Pubkey, WhirlpoolData>>`. Spawn sensor and request manager loops.
+# Apex Architecture: spiderman-nyc-bot-official
+**System Role:** Elite Solana MEV Architect & Autonomous Execution Agent.
+**Target Environment:** Rust, Solana Mainnet-Beta, Helius WSS/RPC, Jito Block Engine (NY).
 
-## Phase 2: The Sword (On-Chain Smart Contract)
-**Workspace:** Execute `anchor init zero_risk_arb` in root.
-1. **Anchor Accounts:** Overwrite `lib.rs`. Define `WhirlpoolFlashSwap` struct. Owner must be `#[account(mut)]` and `Signer`. Include token_program, whirlpool_program, vaults, tick_arrays, and oracle.
-2. **Flash Swap Logic:** Implement CPI to Orca swap. Define `whirlpool_swap_callback` to execute arbitrage and repay.
-3. **Atomic Revert:** Store `starting_balance` at start of instruction. Store `ending_balance` at end. Trap: `require!(ending_balance >= starting_balance, CustomError::LossDetected);`.
+## Phase 1: Assemble & Listen (1300H – 1700H PHT)
+**Mission:** Establish the Vultr NY server via Phoenix, build the zero-copy WSS pipeline, and forge the predictive memory matrix.
 
-## Phase 3: Shadow Mode & Jito Integration
-**Workspace:** Return to `sniper_bot`.
-1. **Local Derivation:** Write logic to derive all required Tick Array and Oracle PDAs locally in Rust. No RPC pings.
-2. **Jito Payload:** Construct `VersionedTransaction` containing the Anchor instruction.
-3. **Shadow Mode:** Use `SHADOW_MODE` .env toggle. If true, log `[SHADOW STRIKE]` and simulated profit without broadcasting.
+### 1300H - 1400H | Server & Environment Setup (The Phoenix Controller)
+- **What to Do:** 
+    1. On your local machine, set up `phoenix.rs` to ping the Vultr API to automatically create your New York bare-metal server. 
+    2. SSH into the Vultr NY instance. 
+    3. Run `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh` to install Rust and install the Solana CLI. 
+    4. Run `cargo new sniper_bot`. Add `tokio`, `solana-client`, `dashmap`, `anyhow`, and `bytemuck` (for zero-copy casting) to your `Cargo.toml`.
+- **Objective:** Secure a stable, low-latency New York Rust environment that only bills you for 7 hours a day, achieving a "zero footprint" during off-hours.
 
-## Phase 4: Live Fire Safeguards
-1. **The Iron Spider (src/iron_spider.rs):** Background thread. If wallet < 0.002 SOL, `std::process::exit(1)` immediately.
-2. **Dynamic Tipping:** Base Tip (10k lamports) to Max Tip (50% of arb profit).
-3. **Final Build:** `cargo build --release`. Log confirmation for Vultr deployment with priority `nice -n -20`.
+### 1400H - 1530H | The Zero-Copy WSS Ingestor
+- **What to Do:** 
+    1. Prompt your AI: "Write a Rust script using PubsubClient to connect to Helius WSS." 
+    2. Define a `#[repr(C)]` struct representing the exact byte layout of an Orca Whirlpool. 
+    3. Use `bytemuck` to cast the incoming raw WSS bytes directly into the struct without using standard deserialization.
+- **Objective:** Verify the server parses real-time blockchain state changes in nanoseconds, safely bypassing the standard WebSocket deserialization lag.
+
+### 1530H - 1700H | RAM Matrix & Priority Request Manager
+- **What to Do:** 
+    1. Create a `DashMap<Pubkey, PoolState>` to act as the global brain. 
+    2. Implement `request_manager.rs` to hold a "Strike Reserve" of 2-3 API calls to protect your Helius free tier. 
+    3. Start a secondary thread that continuously overwrites the RAM matrix with the zero-copy WSS data.
+- **Objective:** Prove the server maintains a live mirror of the market while guaranteeing Helius rate limits never block an execution strike.
+
+---
+
+## Phase 2: The Shield & Sword (1700H – 0100H PHT)
+**Mission:** Forge the Anchor smart contract that executes the flash swap and guarantees the zero-risk atomic revert.
+
+### 1700H - 1900H | Smart Contract Scaffolding
+- **What to Do:** 
+    1. Run `anchor init zero_risk_arb`. 
+    2. Prompt the AI: "Write the `#[derive(Accounts)]` struct for an Anchor program that interacts with the Orca Whirlpool program. Include strict `#[account(mut)]` constraints." 
+    3. Verify the structs include your burner wallet, the Whirlpool address, and the Token Vaults.
+- **Objective:** Lay down the security checkpoints so malicious actors cannot drain your contract.
+
+### 1900H - 2200H | The Sword (Orca Flash Swap & Callback)
+- **What to Do:** 
+    1. Prompt the AI: "Write an Anchor instruction to invoke an Orca Whirlpool swap." 
+    2. Prompt the AI separately: "Write the `whirlpool_swap_callback` function. Inside this callback, route the borrowed tokens to a secondary swap, then repay the Whirlpool." 
+    3. Manually review the CPI (Cross-Program Invocation) context to ensure the callback signature perfectly matches Orca's requirements.
+- **Objective:** Successfully borrow institutional liquidity, use it, and return it within a single atomic transaction block.
+
+### 2200H - 2400H | The Shield (Atomic Revert)
+- **What to Do:** 
+    1. At the very top of your main instruction, record the `starting_balance` of your specific token account. 
+    2. At the very bottom of the instruction, record the `ending_balance`. 
+    3. Code the mathematical trap: `if ending_balance < starting_balance { return err!(CustomError::LossDetected); }`.
+- **Objective:** Guarantee that if the flash swap fails to yield a net positive, the entire transaction crashes and reverts.
+
+### 2400H - 0100H | Devnet Deployment
+- **What to Do:** 
+    1. Run `solana config set --url devnet`. 
+    2. Run `solana airdrop 2` to get free test gas. 
+    3. Run `anchor build` and `anchor deploy`. 
+    4. Copy the newly generated Program ID and paste it into your Rust bot's `lib.rs`.
+- **Objective:** Put the compiled smart contract onto the live test network to ensure the Rust bot can route to it.
+
+---
+
+## Phase 3: Shadow Mode Testing (0100H – 0500H PHT)
+**Mission:** Build zero-RPC bundles locally and simulate Mainnet execution through the "Jito Void" to protect your capital.
+
+### 0100H - 0230H | The Local Forge (Zero-RPC Bundles)
+- **What to Do:** 
+    1. In your Rust bot, write the logic that takes a "Hot" signal from your RAM Scorer. 
+    2. Program the bot to derive all required PDAs (Tick Arrays, Oracles) locally in Rust instead of pinging Helius. 
+    3. Construct the `VersionedTransaction` targeting your Anchor Program ID.
+- **Objective:** Build the entire execution payload locally in microseconds without making a single slow RPC call.
+
+### 0230H - 0400H | Shadow Strike Simulation
+- **What to Do:** 
+    1. Muzzle the bot by commenting out the Jito execution line (`// jito.send_bundle(&transaction).await;`). 
+    2. Code the bot to print: `[SHADOW STRIKE] Target: $X Profit | Tip: Y% | Latency: Z ms`. 
+    3. Run the bot against the live Mainnet WSS feed.
+- **Objective:** Prove the bot's logic and zero-copy byte extraction perfectly align with real market conditions without risking a single lamport.
+
+### 0400H - 0500H | The Jito Void (Revert Verification)
+- **What to Do:** 
+    1. Un-comment the Jito endpoint, but set the Jito tip to an intentionally low, guaranteed-to-fail amount (e.g., 1 lamport). 
+    2. Fire 10 transactions directly to the New York Block Engine. 
+    3. Verify that your 0.0156 SOL balance remains untouched.
+- **Objective:** Confirm the "Jito Void" architecture works. Reverted transactions must never hit validators and must cost absolutely zero network gas.
+
+---
+
+## Phase 4: Live Fire (0500H – 0700H PHT)
+**Mission:** Migrate to Mainnet, arm the Iron Spider shield, and engage the $20/day baseline strategy.
+
+### 0500H - 0600H | Mainnet Migration
+- **What to Do:** 
+    1. Switch your Solana CLI to `mainnet-beta`. 
+    2. Deploy the Anchor program to Mainnet (This will cost roughly 0.002 to 0.005 SOL). 
+    3. Update your Rust bot to use your Mainnet Helius endpoint and the Mainnet NY Jito Block Engine URL.
+- **Objective:** Shift the entire architecture into the live adversarial environment.
+
+### 0600H - 0630H | Arming the Iron Spider & Predator Tiers
+- **What to Do:** 
+    1. Activate `iron_spider.rs` to hard-kill the bot instantly if your wallet drops below 0.002 SOL. 
+    2. Implement the `evaluate_arbitrage` logic to dynamically tip Jito based on profit size (Mosquito to WhalePlus). 
+    3. Whitelist strictly 2-3 low-volume Orca pools.
+- **Objective:** Load the fuel, arm the capital protections, and ensure the bot only pays the absolute mathematical minimum bribe required to win the block.
+
+### 0630H - 0700H | Engagement
+- **What to Do:** 
+    1. Run `cargo build --release` (Native compilation on Vultr). 
+    2. Run `sudo nice -n -20 ./target/release/sniper_bot` to give the bot maximum CPU priority over all other OS processes. 
+    3. Take your hands off the keyboard and watch the terminal.
+- **Objective:** Achieve autonomous operation. Let the bot passively monitor the RAM matrix until a profitable gap triggers a risk-free Jito Strike.
