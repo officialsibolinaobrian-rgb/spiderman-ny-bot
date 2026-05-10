@@ -14,3 +14,10 @@ anyhow = "1.0"
 dotenv = "0.15"
 futures-util = "0.3"
 serde = { version = "1.0", features = ["derive"] }
+
+[profile.release]
+opt-level = 3          # Max optimization for speed
+lto = "fat"            # Link-Time Optimization (across all crates)
+codegen-units = 1      # Maximizes optimization potential
+panic = "abort"        # Removes heavy stack-unwinding code
+strip = true           # Automatically strips symbols/debug info (reduces size)
