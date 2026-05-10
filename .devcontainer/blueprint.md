@@ -131,4 +131,6 @@ Objective: Guarantee that every successful strike returns the 0.002 SOL rent to 
     1. Run `cargo build --release` (Native compilation on Vultr). 
     2. Run `sudo nice -n -20 ./target/release/sniper_bot` to give the bot maximum CPU priority over all other OS processes. 
     3. Take your hands off the keyboard and watch the terminal.
+
+  The musl Target (The "Bare Metal" Feel)Instead of a standard build, you compile for the x86_64-unknown-linux-musl target.Why? It bundles everything the bot needs into one single, tiny binary.Performance: It eliminates the overhead of dynamic linking. When your bot wakes up to a Jito signal, the CPU doesn't have to look up external library functions; they are already hard-baked into the instruction set.How to add this to your blueprint.mdUnder Phase 4: Step 3 (Final Build), update the command to:Command: rustup target add x86_64-unknown-linux-musl && cargo build --release --target x86_64-unknown-linux-musl
 - **Objective:** Achieve autonomous operation. Let the bot passively monitor the RAM matrix until a profitable gap triggers a risk-free Jito Strike.
