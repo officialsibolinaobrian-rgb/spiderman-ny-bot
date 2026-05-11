@@ -12,7 +12,7 @@ echo "{
   \"env\": {
     \"MODEL\": \"deepseek-v4-pro\",
     \"BASE_URL\": \"https://deepseek.com\",
-    \"API_KEY\": \"sk-ccf039c0fea54d6fbc3f8b85b9dd6839\"
+    \"API_KEY\": \"sk-f8a19ab478d243818ec25ea0e0640e83\"
   },
   \"thinkingEnabled\": true,
   \"reasoningEffort\": \"max\"
