@@ -3,4 +3,4 @@ target/
 manifest.log
 manifest.json
 .aider*
-.env
+!Anchor.toml
