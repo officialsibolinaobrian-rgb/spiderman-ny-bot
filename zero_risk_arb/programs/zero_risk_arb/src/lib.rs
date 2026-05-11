@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 use anchor_lang::solana_program::clock::Clock;
-use anchor_spl::token::{self, Token, TokenAccount, CloseAccount};
+use anchor_spl::token::{Token, TokenAccount};
 
 pub const PROGRAM_STATE_SEED: &[u8] = b"program-state";
 pub const TURING_LOCK_DURATION_SLOTS: u64 = 10;
@@ -56,7 +56,7 @@ pub struct RentScavenge<'info> {
     pub token_account: Account<'info, TokenAccount>,
     /// CHECK: destination for rent SOL
     #[account(mut)]
-    pub rent_destination: AccountInfo<'info>,
+    pub rent_destination: UncheckedAccount<'info>,
     pub token_program: Program<'info, Token>,
 }
 
@@ -83,13 +83,13 @@ pub mod zero_risk_arb {
     pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
         let state = &mut ctx.accounts.program_state;
         state.authority = ctx.accounts.authority.key();
-        state.bump = *ctx.bumps.get("program_state").unwrap();
+        state.bump = ctx.bumps.program_state;
         state.turing_lock_start_slot = None;
         msg!("Program initialized with authority {}", ctx.accounts.authority.key());
         Ok(())
     }
 
-    pub fn flash_swap(ctx: Context<FlashSwap>) -> Result<()> {
+    pub fn flash_swap(_ctx: Context<FlashSwap>) -> Result<()> {
         msg!("Flash swap executed successfully.");
         Ok(())
     }
@@ -100,7 +100,7 @@ pub mod zero_risk_arb {
         let seeds = &[PROGRAM_STATE_SEED, &[program_state_bump]];
         let signer_seeds = &[&seeds[..]];
 
-        let cpi_accounts = CloseAccount {
+        let cpi_accounts = anchor_spl::token::CloseAccount {
             account: ctx.accounts.token_account.to_account_info(),
             destination: ctx.accounts.rent_destination.to_account_info(),
             authority: ctx.accounts.program_state.to_account_info(),

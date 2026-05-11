@@ -1,24 +1,20 @@
 [package]
-name = "spiderman_nyc_bot_official"
+name = "zero_risk_arb"
 version = "0.1.0"
+description = "Created with Anchor"
 edition = "2021"
 
-[dependencies]
-tokio = { version = "1", features = ["full"] }
-solana-sdk = "1.18"
-solana-client = "1.18"
-solana-pubsub-client = "1.18"
-anchor-client = "0.29"
-bytemuck = { version = "1.14", features = ["derive"] }
-dashmap = "5.5"
-anyhow = "1.0"
-dotenv = "0.15"
-futures-util = "0.3"
-serde = { version = "1.0", features = ["derive"] }
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "zero_risk_arb"
 
-[profile.release]
-opt-level = 3
-lto = "fat"
-codegen-units = 1
-panic = "abort"
-strip = true
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+default = []
+
+[dependencies]
+anchor-lang = { version = "1.0.2", features = ["init-if-needed"] }
+anchor-spl = { version = "1.0.2", features = ["token"] }
