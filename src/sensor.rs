@@ -3,11 +3,9 @@ use dashmap::DashMap;
 use solana_pubsub_client::pubsub_client::PubsubClient;
 use solana_sdk::pubkey::Pubkey;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tokio::time::sleep;
 
-#[repr(C)]
-#[derive(Clone, Copy, Default, bytemuck::Pod, bytemuck::Zeroable)]
 pub struct WhirlpoolState {
     pub discriminant: u64,
     pub bump: u8,
@@ -16,7 +14,23 @@ pub struct WhirlpoolState {
     pub token_b: Pubkey,
     pub liquidity: u128,
     pub sqrt_price: u128,
+    pub last_updated: std::time::Instant,
     // … additional Orca fields omitted for brevity
+}
+
+impl Default for WhirlpoolState {
+    fn default() -> Self {
+        Self {
+            last_updated: Instant::now(),
+            discriminant: 0,
+            bump: 0,
+            _padding: [0; 7],
+            token_a: Pubkey::default(),
+            token_b: Pubkey::default(),
+            liquidity: 0,
+            sqrt_price: 0,
+        }
+    }
 }
 
 pub async fn start_wss_ingestor(
