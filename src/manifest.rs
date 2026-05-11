@@ -16,7 +16,8 @@ impl JitoPayloadBuilder {
 
 /// Runs the Statistical Crucible: exactly 100 shadow strikes.
 /// Each strike returns a simulated profit/loss (in lamports).
-/// Returns `Ok(true)` if thresholds are met, otherwise `Ok(false)`.
+/// If the Win Rate is strictly less than 75% OR the Expectancy is negative,
+/// the bot halts with std::process::exit(1).
 pub async fn run_shadow_crucible() -> Result<bool> {
     const ITERATIONS: u32 = 100;
     let mut wins: u32 = 0;
@@ -46,9 +47,9 @@ pub async fn run_shadow_crucible() -> Result<bool> {
     println!("[Crucible] Win Rate: {:.2}%", win_rate * 100.0);
     println!("[Crucible] Expectancy: {:.6} SOL", expectancy / 1_000_000_000.0);
 
-    if win_rate < 0.75 || expectancy <= 0.0 {
+    if win_rate < 0.75 || expectancy < 0.0 {
         eprintln!("[ALPHA VERIFICATION FAILED - HALTING]");
-        return Ok(false);
+        std::process::exit(1);
     }
     Ok(true)
 }
