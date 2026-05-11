@@ -15,6 +15,8 @@ pub enum ErrorCode {
     NoActiveLock,
     #[msg("Turing lock duration not yet elapsed.")]
     LockNotExpired,
+    #[msg("Loss detected: final balance not greater than initial.")]
+    LossDetected,
 }
 
 #[account]
@@ -89,8 +91,25 @@ pub mod zero_risk_arb {
         Ok(())
     }
 
-    pub fn flash_swap(_ctx: Context<FlashSwap>) -> Result<()> {
-        msg!("Flash swap executed successfully.");
+    pub fn flash_swap(ctx: Context<FlashSwap>) -> Result<()> {
+        let authority_info = ctx.accounts.authority.to_account_info();
+        let initial_balance = authority_info.lamports();
+
+        // ---------- placeholder swap logic ----------
+        msg!("Flash swap executing (placeholder).");
+
+        let final_balance = authority_info.lamports();
+
+        require!(
+            final_balance > initial_balance,
+            ErrorCode::LossDetected
+        );
+
+        msg!(
+            "Flash swap succeeded: initial {} lamports, final {} lamports.",
+            initial_balance,
+            final_balance
+        );
         Ok(())
     }
 
