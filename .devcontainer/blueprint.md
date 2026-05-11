@@ -19,7 +19,30 @@
 
 ## Phase 1: Assemble & Listen
 **Mission:** Establish the ephemeral Vultr NY Cloud Compute server via Phoenix, build the zero-copy WSS pipeline, and forge the predictive memory matrix.
-
+### Server & Environment Setup (The Phoenix Controller & The Vault)
+- **Zero-Touch Provisioning:** Server 1 (The Controller) is deployed via the Vultr Dashboard using a Cloud-Init Startup Script. The AI must understand that Server 1 already possesses a locked `/root/.env` file containing all necessary API keys.
+- **The Injection Script Reference:** (This was executed manually via Vultr UI):
+  ```bash
+  #!/bin/bash
+  # 1. Create the .env file in the root directory
+  cat << 'EOF' > /root/.env
+  VULTR_API_KEY="[HIDDEN]"
+  VULTR_STARTUP_ID="[HIDDEN]" 
+  VULTR_REGION="ewr"                              
+  VULTR_PLAN_ID="vx1-g-2c-8g-120s"
+  GITHUB_PAT="[HIDDEN]" 
+  GITHUB_USERNAME="[HIDDEN]"
+  GITHUB_REPO="spiderman-nyc-bot-official"
+  HELIUS_RPC_URL="[HIDDEN]"
+  HELIUS_WSS_URL="[HIDDEN]"
+  JITO_BLOCK_ENGINE_URL="[https://ny.mainnet.block-engine.jito.wtf/api/v1/bundles](https://ny.mainnet.block-engine.jito.wtf/api/v1/bundles)"
+  BURNER_PRIVATE_KEY="[HIDDEN]"  
+  ARB_BORROW_AMOUNT_USD="1000.0"                     
+  SHADOW_MODE="true" 
+  EOF
+  chmod 600 /root/.env
+  curl --proto '=https' --tlsv1.2 -sSf [https://sh.rustup.rs](https://sh.rustup.rs) | sh -s -- -y
+  apt-get update -y && apt-get install git build-essential -y
 ### Server & Environment Setup (The Phoenix Controller)
 - **What to Do:** 1. On your permanent Log/Controller Server, set up `phoenix.rs` to ping the Vultr API to automatically create your ephemeral New York Cloud Compute server (The Bot) **daily at exactly 21:00 PHT (13:00 UTC)**.
   2. SSH into the newly created Vultr NY instance.
