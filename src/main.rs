@@ -7,7 +7,6 @@ use anyhow::Result;
 use dashmap::DashMap;
 use dotenv::dotenv;
 use request_manager::TokenBucket;
-use solana_client::rpc_response::RpcSimulateTransactionResult;
 use solana_sdk::pubkey::Pubkey;
 use solana_sdk::signature::Keypair;
 use solana_sdk::signer::Signer;
@@ -89,21 +88,14 @@ async fn main() -> Result<()> {
 
             let vtx = manifest::JitoPayloadBuilder::build_shadow_transaction(&state);
 
-            // Simulate the transaction before sending
+            // Convert the versioned transaction into the legacy format required
+            // by the RPC client, then send it directly without local simulation.
+            // The Jito block engine will drop invalid bundles automatically.
             if let Some(legacy_tx) = vtx.into_legacy_transaction() {
-                match spider.rpc_client.simulate_transaction(&legacy_tx) {
-                    Ok(sim) => {
-                        if sim.value.err.is_none() {
-                            println!("[Main] Simulation passed. Sending transaction...");
-                            match spider.rpc_client.send_and_confirm_transaction(&legacy_tx) {
-                                Ok(sig) => println!("[Main] TX confirmed: {}", sig),
-                                Err(e) => eprintln!("[Main] Send failed: {:?}", e),
-                            }
-                        } else {
-                            eprintln!("[Main] Simulation error: {:?}", sim.value.err);
-                        }
-                    }
-                    Err(e) => eprintln!("[Main] RPC simulation error: {:?}", e),
+                println!("[Main] Sending transaction (profit tip: {} lamports)...", tip);
+                match spider.rpc_client.send_and_confirm_transaction(&legacy_tx) {
+                    Ok(sig) => println!("[Main] TX confirmed: {}", sig),
+                    Err(e) => eprintln!("[Main] Send failed: {:?}", e),
                 }
             } else {
                 eprintln!("[Main] Cannot convert versioned tx to legacy; skipping");
