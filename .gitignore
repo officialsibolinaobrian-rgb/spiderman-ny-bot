@@ -2,3 +2,5 @@
 target/
 manifest.log
 manifest.json
+.aider*
+.env
