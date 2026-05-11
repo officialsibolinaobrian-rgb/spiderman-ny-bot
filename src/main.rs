@@ -12,6 +12,8 @@ use solana_sdk::pubkey::Pubkey;
 use solana_sdk::signature::Keypair;
 use solana_sdk::signer::Signer;
 use std::{env, str::FromStr, sync::Arc, time::Duration};
+use reqwest;
+use base64;
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -95,25 +97,32 @@ async fn main() -> Result<()> {
                 continue;
             }
 
-            // (In a full bot we would evaluate the actual profit here.)
-            // For now treat any signal as potentially profitable.
-            let profit_lamports: u64 = 1_000; // placeholder
-            let tip = spider.evaluate_tip(profit_lamports);
+            // Placeholder profit for demonstration; in full bot evaluate actual profit.
+            let _profit_lamports: u64 = 1_000;
 
+            // Build versioned transaction shadow (no real tip added here).
             let vtx = manifest::JitoPayloadBuilder::build_shadow_transaction(&state);
 
-            // Convert the versioned transaction into the legacy format required
-            // by the RPC client, then send it directly without local simulation.
-            // The Jito block engine will drop invalid bundles automatically.
-            if let Some(legacy_tx) = vtx.into_legacy_transaction() {
-                println!("[Main] Sending transaction (profit tip: {} lamports)...", tip);
-                match spider.rpc_client.send_and_confirm_transaction(&legacy_tx) {
-                    Ok(sig) => println!("[Main] TX confirmed: {}", sig),
-                    Err(e) => eprintln!("[Main] Send failed: {:?}", e),
-                }
-            } else {
-                eprintln!("[Main] Cannot convert versioned tx to legacy; skipping");
-            }
+            // --- Dual-route dispatch via Helius/Jito Edge (NY) ---
+            let sender_url = "http://ewr-sender.helius-rpc.com/fast";
+            let client = reqwest::Client::new();
+
+            let serialized_tx = bincode::serialize(&vtx)
+                .expect("Failed to serialize transaction");
+            let encoded_tx = base64::encode(&serialized_tx);
+
+            let payload = serde_json::json!({
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "sendTransaction",
+                "params": [
+                    encoded_tx,
+                    { "encoding": "base64", "skipPreflight": true, "maxRetries": 0 }
+                ]
+            });
+
+            println!("[Main] Firing to Helius/Jito dual-route (NY edge)...");
+            let _ = client.post(sender_url).json(&payload).send().await;
         }
 
         tokio::time::sleep(Duration::from_secs(30)).await;
@@ -124,14 +133,14 @@ async fn main() -> Result<()> {
 // ── Phase 4 helpers (eventually moved to iron_spider) ──
 
 fn is_within_session_window() -> bool {
-    const START_HOUR: u32 = 12;
+    const START_HOUR: u32 = 13; // 21:00 PHT (13:00 UTC)
     const END_HOUR: u32 = 20;
     let hour = Utc::now().hour();
     hour >= START_HOUR && hour < END_HOUR
 }
 
 fn verify_capital_floor(balance: u64) {
-    const MIN_BALANCE_LAMPORTS: u64 = 500_000;
+    const MIN_BALANCE_LAMPORTS: u64 = 2_000_000;
     if balance < MIN_BALANCE_LAMPORTS {
         eprintln!(
             "[IronSpider] Wallet balance below floor ({} < {}) – exiting.",
