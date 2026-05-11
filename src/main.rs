@@ -7,6 +7,7 @@ use anyhow::Result;
 use dashmap::DashMap;
 use dotenv::dotenv;
 use request_manager::TokenBucket;
+use solana_client::rpc_response::RpcSimulateTransactionResult;
 use solana_sdk::pubkey::Pubkey;
 use solana_sdk::signature::Keypair;
 use solana_sdk::signer::Signer;
@@ -76,7 +77,38 @@ async fn main() -> Result<()> {
         // Enforce operational window & minimum wallet balance (hard‑kill if violated)
         spider.guard().await?;
 
-        // (In a complete bot this loop would evaluate signals and fire bundles.)
+        // Scan the global brain for profitable Whirlpool signals
+        for entry in brain.iter() {
+            let _pool_key = entry.key();
+            let state = entry.value();
+
+            // (In a full bot we would evaluate the actual profit here.)
+            // For now treat any signal as potentially profitable.
+            let profit_lamports: u64 = 1_000; // placeholder
+            let tip = spider.evaluate_tip(profit_lamports);
+
+            let vtx = manifest::JitoPayloadBuilder::build_shadow_transaction(&state);
+
+            // Simulate the transaction before sending
+            if let Some(legacy_tx) = vtx.into_legacy_transaction() {
+                match spider.rpc_client.simulate_transaction(&legacy_tx) {
+                    Ok(sim) => {
+                        if sim.value.err.is_none() {
+                            println!("[Main] Simulation passed. Sending transaction...");
+                            match spider.rpc_client.send_and_confirm_transaction(&legacy_tx) {
+                                Ok(sig) => println!("[Main] TX confirmed: {}", sig),
+                                Err(e) => eprintln!("[Main] Send failed: {:?}", e),
+                            }
+                        } else {
+                            eprintln!("[Main] Simulation error: {:?}", sim.value.err);
+                        }
+                    }
+                    Err(e) => eprintln!("[Main] RPC simulation error: {:?}", e),
+                }
+            } else {
+                eprintln!("[Main] Cannot convert versioned tx to legacy; skipping");
+            }
+        }
 
         tokio::time::sleep(Duration::from_secs(30)).await;
         println!("[Main] RAM matrix size: {}", brain.len());
