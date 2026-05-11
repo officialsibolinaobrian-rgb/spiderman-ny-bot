@@ -4,6 +4,7 @@ mod manifest;
 mod iron_spider;
 
 use anyhow::Result;
+use chrono::Utc;
 use dashmap::DashMap;
 use dotenv::dotenv;
 use request_manager::TokenBucket;
@@ -73,13 +74,26 @@ async fn main() -> Result<()> {
 
     // ---------- Main execution loop ----------
     loop {
-        // Enforce operational window & minimum wallet balance (hard‑kill if violated)
-        spider.guard().await?;
+        // Phase 4: soft-check session window (sleep 60s if outside)
+        if !is_within_session_window() {
+            println!("[IronSpider] Outside session window, sleeping 60s...");
+            tokio::time::sleep(Duration::from_secs(60)).await;
+            continue;
+        }
+
+        // Phase 4: verify capital floor before evaluating any arbitrage
+        let balance = spider.rpc_client.get_balance(&spider.wallet)?;
+        verify_capital_floor(balance);
 
         // Scan the global brain for profitable Whirlpool signals
         for entry in brain.iter() {
-            let _pool_key = entry.key();
+            let pool_key = entry.key();
             let state = entry.value();
+
+            // Restrict scanning to the hardcoded whitelist of 3 pools
+            if !target_pools.contains(pool_key) {
+                continue;
+            }
 
             // (In a full bot we would evaluate the actual profit here.)
             // For now treat any signal as potentially profitable.
@@ -104,5 +118,25 @@ async fn main() -> Result<()> {
 
         tokio::time::sleep(Duration::from_secs(30)).await;
         println!("[Main] RAM matrix size: {}", brain.len());
+    }
+}
+
+// ── Phase 4 helpers (eventually moved to iron_spider) ──
+
+fn is_within_session_window() -> bool {
+    const START_HOUR: u32 = 12;
+    const END_HOUR: u32 = 20;
+    let hour = Utc::now().hour();
+    hour >= START_HOUR && hour < END_HOUR
+}
+
+fn verify_capital_floor(balance: u64) {
+    const MIN_BALANCE_LAMPORTS: u64 = 500_000;
+    if balance < MIN_BALANCE_LAMPORTS {
+        eprintln!(
+            "[IronSpider] Wallet balance below floor ({} < {}) – exiting.",
+            balance, MIN_BALANCE_LAMPORTS
+        );
+        std::process::exit(1);
     }
 }
