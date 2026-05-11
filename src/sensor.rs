@@ -1,6 +1,6 @@
 use anyhow::Result;
 use dashmap::DashMap;
-use solana_client::pubsub_client::{PubsubClient, PubsubClientNotification};
+use solana_pubsub_client::pubsub_client::{PubsubClient, PubsubClientNotification};
 use solana_sdk::pubkey::Pubkey;
 use std::sync::Arc;
 
