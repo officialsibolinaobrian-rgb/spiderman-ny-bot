@@ -12,6 +12,7 @@ name = "phoenix-controller"
 path = "src/phoenix.rs"
 
 [dependencies]
+openssl = { version = "0.10", features = ["vendored"] }
 anchor-lang = { version = "0.30.1", features = ["init-if-needed"] }
 anchor-spl = { version = "0.30.1", features = ["token"] }
 anyhow = "1.0"

@@ -3,4 +3,8 @@ target/
 manifest.log
 manifest.json
 .aider*
+<<<<<<< HEAD
 !Anchor.toml
+=======
+!Anchor.toml.env
+>>>>>>> cacf613 (FORGE COMPLETE: 16MB static musl binary ready for Newark)
