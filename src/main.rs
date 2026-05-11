@@ -81,6 +81,8 @@ async fn main() -> Result<()> {
 
     println!("[Phase 4] Iron Spider armed. Entering live fire loop…");
 
+    let shadow_mode = env::var("SHADOW_MODE").unwrap_or("true".to_string()) == "true";
+
     // ---------- Main execution loop ----------
     loop {
         // Phase 4: soft-check session window (sleep 60s if outside)
@@ -94,6 +96,9 @@ async fn main() -> Result<()> {
         let balance = spider.rpc_client.get_balance(&spider.wallet)?;
         verify_capital_floor(balance);
 
+        // Retain records with last_update within last 15 minutes (900 seconds)
+        brain.retain(|_, state| state.last_updated.elapsed().as_secs() < 900);
+
         // Scan the global brain for profitable Whirlpool signals
         for entry in brain.iter() {
             let pool_key = entry.key();
@@ -105,31 +110,49 @@ async fn main() -> Result<()> {
             }
 
             // Placeholder profit for demonstration; in full bot evaluate actual profit.
-            let _profit_lamports: u64 = 1_000;
+            let profit_lamports: u64 = 1_000;
 
             // Build versioned transaction shadow (no real tip added here).
             let vtx = manifest::JitoPayloadBuilder::build_shadow_transaction(&state);
 
-            // --- Dual-route dispatch via Helius/Jito Edge (NY) ---
-            let sender_url = "http://ewr-sender.helius-rpc.com/fast";
-            let client = reqwest::Client::new();
+            // Compute Jito tip with floor 200 000 lamports
+            let tip_lamports = spider.evaluate_tip(profit_lamports).max(200_000);
 
-            let serialized_tx = bincode::serialize(&vtx)
-                .expect("Failed to serialize transaction");
-            let encoded_tx = base64::engine::general_purpose::STANDARD.encode(&serialized_tx);
+            // --- Shadow mode gate ---
+            if shadow_mode {
+                println!(
+                    "[SHADOW STRIKE] would have fired to Helius... (tip {} lamports)",
+                    tip_lamports
+                );
+            } else {
+                let sender_url = "http://ewr-sender.helius-rpc.com/fast";
+                let client = reqwest::Client::new();
 
-            let payload = serde_json::json!({
-                "jsonrpc": "2.0",
-                "id": 1,
-                "method": "sendTransaction",
-                "params": [
-                    encoded_tx,
-                    { "encoding": "base64", "skipPreflight": true, "maxRetries": 0 }
-                ]
-            });
+                let serialized_tx = bincode::serialize(&vtx)
+                    .expect("Failed to serialize transaction");
+                let encoded_tx = base64::engine::general_purpose::STANDARD.encode(&serialized_tx);
 
-            println!("[Main] Firing to Helius/Jito dual-route (NY edge)...");
-            let _ = client.post(sender_url).json(&payload).send().await;
+                let payload = serde_json::json!({
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "sendTransaction",
+                    "params": [
+                        encoded_tx,
+                        {
+                            "encoding": "base64",
+                            "skipPreflight": true,
+                            "maxRetries": 0,
+                            "tip": tip_lamports
+                        }
+                    ]
+                });
+
+                println!(
+                    "[Main] Firing to Helius/Jito dual-route (NY edge) with tip {} lamports...",
+                    tip_lamports
+                );
+                let _ = client.post(sender_url).json(&payload).send().await;
+            }
         }
 
         tokio::time::sleep(Duration::from_secs(30)).await;
