@@ -6,7 +6,7 @@ edition = "2021"
 [dependencies]
 tokio = { version = "1", features = ["full"] }
 solana-sdk = "1.18"
-solana-client = "1.18"
+solana-client = { version = "1.18", features = ["pubsub"] }
 anchor-client = "0.29"
 bytemuck = { version = "1.14", features = ["derive"] }
 dashmap = "5.5"
@@ -16,8 +16,8 @@ futures-util = "0.3"
 serde = { version = "1.0", features = ["derive"] }
 
 [profile.release]
-opt-level = 3          # Max optimization for speed
-lto = "fat"            # Link-Time Optimization (across all crates)
-codegen-units = 1      # Maximizes optimization potential
-panic = "abort"        # Removes heavy stack-unwinding code
-strip = true           # Automatically strips symbols/debug info (reduces size)
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
