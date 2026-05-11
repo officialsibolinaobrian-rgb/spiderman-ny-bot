@@ -6,7 +6,7 @@ use solana_sdk::pubkey::Pubkey;
 
 const MIN_BALANCE_LAMPORTS: u64 = 2_000_000; // 0.002 SOL
 const OPERATIONAL_START_HOUR_UTC: u32 = 13;
-const OPERATIONAL_END_HOUR_UTC: u32 = 21; // exclusive, so must be < 21
+const OPERATIONAL_END_HOUR_UTC: u32 = 20; // exclusive, so must be < 20
 
 pub struct IronSpider {
     pub rpc_client: RpcClient,
