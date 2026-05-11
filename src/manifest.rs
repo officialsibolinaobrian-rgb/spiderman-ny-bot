@@ -55,9 +55,9 @@ pub async fn run_shadow_crucible() -> Result<bool> {
 
 /// Simulate a single strike return profit in lamports (dummy).
 async fn simulate_strike(iteration: u32) -> i64 {
-    use std::hash::{Hash, Hasher, SipHasher};
+    use std::hash::{Hash, Hasher, DefaultHasher};
 
-    let mut hasher = SipHasher::new();
+    let mut hasher = DefaultHasher::new();
     iteration.hash(&mut hasher);
     let hash = hasher.finish();
     let outcome = (hash % 100) as i64; // 0..99

@@ -9,6 +9,7 @@ use dotenv::dotenv;
 use request_manager::TokenBucket;
 use solana_sdk::pubkey::Pubkey;
 use solana_sdk::signature::Keypair;
+use solana_sdk::signer::Signer;
 use std::{env, str::FromStr, sync::Arc, time::Duration};
 
 #[tokio::main]
