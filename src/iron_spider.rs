@@ -1,4 +1,4 @@
-use anyhow::{Result, anyhow};
+use anyhow::Result;
 use chrono::Utc;
 use chrono::Timelike;
 use solana_client::rpc_client::RpcClient;

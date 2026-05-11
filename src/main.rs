@@ -6,6 +6,7 @@ mod iron_spider;
 use anyhow::Result;
 use anyhow::anyhow;
 use chrono::Utc;
+use chrono::Timelike;
 use dashmap::DashMap;
 use dotenv::dotenv;
 use request_manager::TokenBucket;
@@ -16,6 +17,7 @@ use solana_sdk::signer::Signer;
 use std::{env, str::FromStr, sync::Arc, time::Duration};
 use reqwest;
 use base64;
+use base64::Engine;
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -114,7 +116,7 @@ async fn main() -> Result<()> {
 
             let serialized_tx = bincode::serialize(&vtx)
                 .expect("Failed to serialize transaction");
-            let encoded_tx = base64::encode(&serialized_tx);
+            let encoded_tx = base64::engine::general_purpose::STANDARD.encode(&serialized_tx);
 
             let payload = serde_json::json!({
                 "jsonrpc": "2.0",
