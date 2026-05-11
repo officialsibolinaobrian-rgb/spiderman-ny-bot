@@ -81,7 +81,8 @@ async fn main() -> Result<()> {
 
     println!("[Phase 4] Iron Spider armed. Entering live fire loop…");
 
-    let shadow_mode = env::var("SHADOW_MODE").unwrap_or("true".to_string()) == "true";
+    let shadow_mode = env::var("SHADOW_MODE")
+        .expect("FATAL: SHADOW_MODE must be set in .env") == "true";
 
     // ---------- Main execution loop ----------
     loop {

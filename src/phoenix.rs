@@ -21,7 +21,8 @@ fn load_env() -> (String, String, String, String, String) {
     let startup_id = std::env::var("VULTR_STARTUP_ID").expect("VULTR_STARTUP_ID missing");
     let github_user = std::env::var("GITHUB_USERNAME").expect("GITHUB_USERNAME missing");
     let github_repo = std::env::var("GITHUB_REPO").expect("GITHUB_REPO missing");
-    let root_password = std::env::var("EXECUTOR_ROOT_PASSWORD").unwrap_or_default();
+    let root_password = std::env::var("EXECUTOR_ROOT_PASSWORD")
+        .expect("EXECUTOR_ROOT_PASSWORD missing");
     (api_key, startup_id, github_user, github_repo, root_password)
 }
 
@@ -37,10 +38,13 @@ fn vultr_headers(api_key: &str) -> HeaderMap {
 // ---------------------------------------------------------------------------
 
 async fn create_instance(api_key: &str, startup_id: &str) -> Result<String> {
+    let region = std::env::var("VULTR_REGION").expect("VULTR_REGION missing");
+    let plan_id = std::env::var("VULTR_PLAN_ID").expect("VULTR_PLAN_ID missing");
+
     let client = reqwest::Client::new();
     let body = serde_json::json!({
-        "region": "ewr",
-        "plan": "vx1-g-2c-8g-120s",
+        "region": region,
+        "plan": plan_id,
         "ddos_protection": true,
         "enable_ipv6": false,
         "startup_script_id": startup_id,
@@ -136,7 +140,7 @@ async fn persistence_task(
     };
     let ip = get_instance_ip(api_key, &subid).await?;
 
-    let pat = std::env::var("GITHUB_PAT").unwrap_or_default();
+    let pat = std::env::var("GITHUB_PAT").expect("GITHUB_PAT missing");
     let cmds = format!(
         "cd /root && git add manifest.log manifest.json && git commit -m 'Daily session sync' && git push https://{}:{}@github.com/{}/{}.git main",
         github_user, pat, github_user, github_repo
