@@ -1,0 +1,13 @@
+[package]
+name = "sniper_bot"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+solana-client = { version = "1.18", features = ["pubsub"] }
+solana-sdk = "1.18"
+dashmap = "5"
+anyhow = "1"
+bytemuck = "1"
+dotenv = "0.15"
